@@ -1,0 +1,53 @@
+CREATE OR REPLACE FUNCTION insert_notification(
+    p_note_id INT,
+    p_acc_id INT
+)
+RETURNS VOID AS $$
+BEGIN
+    -- Check if the account type is 'P' before inserting the notification
+    IF EXISTS (SELECT 1 FROM ACCOUNT WHERE acc_id = p_acc_id AND acc_type = 'P') THEN
+        -- Insert a new notification for the account and note
+        INSERT INTO NOTIFICATION (acc_id, note_id)
+        VALUES (p_acc_id, p_note_id);
+    ELSE
+        RAISE NOTICE 'Account type is not "P" for acc_id %', p_acc_id;
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
+
+
+=====================================================================================
+
+CREATE OR REPLACE FUNCTION insert_notification_all(
+    p_note_id INT
+)
+RETURNS VOID AS $$
+DECLARE
+    acc_record RECORD;
+BEGIN
+   
+    FOR acc_record IN 
+        SELECT acc_id FROM ACCOUNT WHERE acc_type = 'P'
+    LOOP
+        
+        INSERT INTO NOTIFICATION (acc_id, note_id)
+        VALUES (acc_record.acc_id, p_note_id);
+    END LOOP;
+    
+    RAISE NOTICE 'Notification inserted for all accounts with type "P".';
+END;
+$$ LANGUAGE plpgsql;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
